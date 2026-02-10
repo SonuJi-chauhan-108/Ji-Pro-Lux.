@@ -1,0 +1,629 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="theme-color" content="#0B0F14">
+    <title>Jigerji-108 | Calm Intelligence</title>
+    
+    <!-- Typography & Icons -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <style>
+        :root {
+            /* Brand Color Palette */
+            --bg-primary: #0B0F14;
+            --bg-secondary: #111827;
+            --glass-surface: rgba(255, 255, 255, 0.04);
+            --glass-border: rgba(255, 255, 255, 0.08);
+            --accent-gold: #C7A44A;
+            --accent-silver: #9CA3AF;
+            --text-primary: #E5E7EB;
+            --text-muted: #9CA3AF;
+            
+            /* Spacing & Motion */
+            --safe-area-top: env(safe-area-inset-top);
+            --safe-area-bottom: env(safe-area-inset-bottom);
+            --transition-smooth: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+            --transition-fast: all 0.2s ease;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-primary);
+            color: var(--text-primary);
+            overflow: hidden; /* Controlled by app shell */
+            height: 100vh;
+            width: 100vw;
+        }
+
+        /* --- PWA SPLASH SCREEN --- */
+        #splash-screen {
+            position: fixed;
+            inset: 0;
+            z-index: 9999;
+            background: var(--bg-primary);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            transition: opacity 1s ease-out, visibility 1s;
+        }
+
+        .splash-logo {
+            font-weight: 600;
+            letter-spacing: 0.4em;
+            color: var(--accent-gold);
+            font-size: 1.5rem;
+            opacity: 0;
+            transform: translateY(20px);
+            animation: splashFadeIn 1.2s forwards 0.5s;
+        }
+
+        .splash-tagline {
+            margin-top: 1rem;
+            font-size: 0.75rem;
+            color: var(--accent-silver);
+            letter-spacing: 0.2em;
+            text-transform: uppercase;
+            opacity: 0;
+            animation: splashFadeIn 1.2s forwards 0.8s;
+        }
+
+        @keyframes splashFadeIn {
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* --- APP ARCHITECTURE --- */
+        #app-shell {
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            opacity: 0;
+            transition: opacity 1s ease-in;
+        }
+
+        #app-shell.loaded { opacity: 1; }
+
+        /* Navigation */
+        .nav-bar {
+            background: rgba(11, 15, 20, 0.8);
+            backdrop-filter: blur(20px);
+            border-top: 1px solid var(--glass-border);
+            padding: 0.75rem 1.5rem calc(0.75rem + var(--safe-area-bottom));
+            display: flex;
+            justify-content: space-around;
+            position: fixed;
+            bottom: 0;
+            width: 100%;
+            z-index: 100;
+        }
+
+        .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            color: var(--text-muted);
+            text-decoration: none;
+            font-size: 0.65rem;
+            font-weight: 500;
+            transition: var(--transition-fast);
+            cursor: pointer;
+        }
+
+        .nav-item.active {
+            color: var(--accent-gold);
+        }
+
+        .nav-item i {
+            margin-bottom: 4px;
+            width: 22px;
+            height: 22px;
+        }
+
+        /* Main Content Scroll Area */
+        main {
+            flex: 1;
+            overflow-y: auto;
+            padding: calc(2rem + var(--safe-area-top)) 1.5rem calc(5rem + var(--safe-area-bottom));
+            scroll-behavior: smooth;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        .view-section {
+            display: none;
+            animation: sectionEnter 0.6s ease-out;
+        }
+
+        .view-section.active {
+            display: block;
+        }
+
+        @keyframes sectionEnter {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* --- LUXURY UI COMPONENTS --- */
+        .glass-card {
+            background: var(--glass-surface);
+            border: 1px solid var(--glass-border);
+            border-radius: 20px;
+            padding: 1.5rem;
+            margin-bottom: 1rem;
+            transition: var(--transition-smooth);
+        }
+
+        .glass-card:hover {
+            border-color: rgba(199, 164, 74, 0.3);
+            transform: translateY(-2px);
+        }
+
+        .brand-header {
+            margin-bottom: 2.5rem;
+            text-align: left;
+        }
+
+        .brand-header h1 {
+            font-size: 1.8rem;
+            font-weight: 600;
+            letter-spacing: -0.02em;
+        }
+
+        .brand-header p {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            margin-top: 0.5rem;
+        }
+
+        /* AI Zone UI */
+        .ai-input-container {
+            position: relative;
+            background: var(--bg-secondary);
+            border: 1px solid var(--glass-border);
+            border-radius: 16px;
+            padding: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .ai-input-container input {
+            background: transparent;
+            border: none;
+            color: var(--text-primary);
+            flex: 1;
+            font-size: 1rem;
+            outline: none;
+        }
+
+        .ai-input-container input::placeholder {
+            color: var(--text-muted);
+        }
+
+        .send-btn {
+            color: var(--accent-gold);
+            cursor: pointer;
+            transition: var(--transition-fast);
+        }
+
+        .send-btn:hover {
+            transform: scale(1.1);
+        }
+
+        .ai-response-area {
+            margin-top: 2rem;
+            min-height: 100px;
+        }
+
+        .ai-status {
+            font-size: 0.8rem;
+            color: var(--accent-gold);
+            letter-spacing: 0.05em;
+            margin-bottom: 1rem;
+            display: none;
+        }
+
+        .ai-bubble {
+            line-height: 1.6;
+            color: var(--text-primary);
+            font-size: 0.95rem;
+            border-left: 2px solid var(--accent-gold);
+            padding-left: 1.5rem;
+        }
+
+        /* Controls / Toggles */
+        .setting-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem 0;
+            border-bottom: 1px solid var(--glass-border);
+        }
+
+        .setting-row:last-child { border-bottom: none; }
+
+        .toggle-switch {
+            width: 44px;
+            height: 22px;
+            background: #2D3748;
+            border-radius: 11px;
+            position: relative;
+            cursor: pointer;
+            transition: var(--transition-fast);
+        }
+
+        .toggle-switch.on { background: var(--accent-gold); }
+
+        .toggle-knob {
+            width: 18px;
+            height: 18px;
+            background: white;
+            border-radius: 50%;
+            position: absolute;
+            top: 2px;
+            left: 2px;
+            transition: var(--transition-fast);
+        }
+
+        .toggle-switch.on .toggle-knob { transform: translateX(22px); }
+
+        /* Sound Panel */
+        .music-player {
+            margin-top: 2rem;
+            background: linear-gradient(135deg, rgba(199, 164, 74, 0.05) 0%, rgba(11, 15, 20, 0) 100%);
+        }
+
+        .btn-luxury {
+            background: transparent;
+            border: 1px solid var(--accent-gold);
+            color: var(--accent-gold);
+            padding: 0.75rem 1.5rem;
+            border-radius: 12px;
+            font-size: 0.85rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: var(--transition-fast);
+        }
+
+        .btn-luxury:hover {
+            background: var(--accent-gold);
+            color: var(--bg-primary);
+        }
+
+        /* Desktop Polish */
+        @media (min-width: 768px) {
+            main {
+                max-width: 800px;
+                margin: 0 auto;
+                padding-top: 5rem;
+            }
+            .nav-bar {
+                width: 300px;
+                height: 100vh;
+                left: 0;
+                top: 0;
+                flex-direction: column;
+                justify-content: flex-start;
+                padding: 4rem 2rem;
+                gap: 2rem;
+                border-top: none;
+                border-right: 1px solid var(--glass-border);
+            }
+            .nav-item {
+                flex-direction: row;
+                gap: 1rem;
+                font-size: 0.9rem;
+            }
+            #app-shell { padding-left: 300px; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Splash Screen -->
+    <div id="splash-screen">
+        <div class="splash-logo">JIGERJI-108</div>
+        <div class="splash-tagline" id="tagline-display">Calm Intelligence. Timeless Luxury.</div>
+    </div>
+
+    <!-- App Main UI -->
+    <div id="app-shell">
+        
+        <main id="main-content">
+            <!-- Home Section -->
+            <section id="view-home" class="view-section active">
+                <div class="brand-header">
+                    <h1>Welcome to Jigerji-108</h1>
+                    <p>A calm space where intelligence meets design.</p>
+                </div>
+
+                <div class="glass-card" onclick="app.navigateTo('view-ai')">
+                    <h3 style="color: var(--accent-gold); margin-bottom: 0.5rem;">AI Interface</h3>
+                    <p style="font-size: 0.9rem; color: var(--text-muted);">Ask with clarity. Receive with intelligence.</p>
+                </div>
+
+                <div class="glass-card">
+                    <h3 style="margin-bottom: 0.5rem;">The Philosophy</h3>
+                    <p style="font-size: 0.9rem; color: var(--text-muted); line-height: 1.6;">Jigerji-108 is designed for the future mind. We prioritize silence over noise, and quality over frequency.</p>
+                </div>
+            </section>
+
+            <!-- AI Section -->
+            <section id="view-ai" class="view-section">
+                <div class="brand-header">
+                    <h1>Intelligence</h1>
+                    <p>Refined processing for complex thoughts.</p>
+                </div>
+
+                <div class="ai-input-container">
+                    <i data-lucide="sparkles" style="color: var(--accent-silver); width: 20px;"></i>
+                    <input type="text" id="ai-input" placeholder="Type your thought here..." onkeypress="if(event.key==='Enter') app.simulateAI()">
+                    <i data-lucide="arrow-up-circle" class="send-btn" onclick="app.simulateAI()"></i>
+                </div>
+
+                <div class="ai-response-area">
+                    <div id="ai-status" class="ai-status">PROCESSING WITH CALM INTELLIGENCE...</div>
+                    <div id="ai-output" class="ai-bubble">Waiting for your query. Use the input above to begin a session.</div>
+                </div>
+            </section>
+
+            <!-- Work Section -->
+            <section id="view-work" class="view-section">
+                <div class="brand-header">
+                    <h1>Productivity</h1>
+                    <p>Work without noise.</p>
+                </div>
+                <div class="glass-card">
+                    <div class="setting-row">
+                        <span>Deep Focus Mode</span>
+                        <div class="toggle-switch" onclick="app.toggleSwitch(this)">
+                            <div class="toggle-knob"></div>
+                        </div>
+                    </div>
+                    <div class="setting-row">
+                        <span>Intelligent Summaries</span>
+                        <div class="toggle-switch on" onclick="app.toggleSwitch(this)">
+                            <div class="toggle-knob"></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="glass-card">
+                    <p style="color: var(--text-muted); font-size: 0.85rem; text-align: center;">Advanced tools currently in development for Jigerji-108 v1.1</p>
+                </div>
+            </section>
+
+            <!-- Settings Section -->
+            <section id="view-settings" class="view-section">
+                <div class="brand-header">
+                    <h1>Experience</h1>
+                    <p>Customize your digital environment.</p>
+                </div>
+
+                <div class="glass-card">
+                    <div class="setting-row">
+                        <div style="display: flex; align-items: center; gap: 10px;">
+                            <i data-lucide="volume-2" width="18"></i>
+                            <span>UI Sound Effects</span>
+                        </div>
+                        <div id="toggle-sounds" class="toggle-switch on" onclick="app.toggleSound(this)">
+                            <div class="toggle-knob"></div>
+                        </div>
+                    </div>
+                    <div class="setting-row">
+                        <div style="display: flex; align-items: center; gap: 10px;">
+                            <i data-lucide="music" width="18"></i>
+                            <span>Ambient Background</span>
+                        </div>
+                        <div id="toggle-music" class="toggle-switch" onclick="app.toggleMusic(this)">
+                            <div class="toggle-knob"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="glass-card music-player">
+                    <h4 style="margin-bottom: 1rem; font-size: 0.9rem;">Soundscape Selection</h4>
+                    <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+                        <button class="btn-luxury" onclick="app.playTrack('Track 1')">Ethereal Calm</button>
+                        <button class="btn-luxury" onclick="app.playTrack('Track 2')">Midnight Flow</button>
+                    </div>
+                </div>
+
+                <div style="text-align: center; margin-top: 2rem; color: var(--text-muted); font-size: 0.7rem; letter-spacing: 0.1em;">
+                    JIGERJI-108 v1.0 • LUXURY EDITION<br>DESIGNED BY ENTERPRISE PRODUCT ARCHITECTS
+                </div>
+            </section>
+        </main>
+
+        <!-- Navigation Bar -->
+        <nav class="nav-bar">
+            <a class="nav-item active" onclick="app.navigateTo('view-home')">
+                <i data-lucide="home"></i>
+                <span>HOME</span>
+            </a>
+            <a class="nav-item" onclick="app.navigateTo('view-ai')">
+                <i data-lucide="cpu"></i>
+                <span>AI</span>
+            </a>
+            <a class="nav-item" onclick="app.navigateTo('view-work')">
+                <i data-lucide="briefcase"></i>
+                <span>WORK</span>
+            </a>
+            <a class="nav-item" onclick="app.navigateTo('view-settings')">
+                <i data-lucide="layers"></i>
+                <span>SYSTEM</span>
+            </a>
+        </nav>
+    </div>
+
+    <!-- Audio Engine Assets -->
+    <audio id="audio-click" preload="auto">
+        <source src="https://assets.mixkit.co/active_storage/sfx/2571/2571-preview.mp3" type="audio/mpeg">
+    </audio>
+    <audio id="audio-ambient" loop preload="auto">
+        <source src="https://assets.mixkit.co/active_storage/sfx/123/123-preview.mp3" type="audio/mpeg">
+    </audio>
+
+    <script>
+        /**
+         * JIGERJI-108 CORE APPLICATION ENGINE
+         */
+        const CONFIG = {
+            tagline: "Jigerji-108 — Calm Intelligence. Timeless Luxury.",
+            secondaryTagline: "Designed for the Future Mind",
+            version: "1.0.0"
+        };
+
+        const app = {
+            soundEnabled: true,
+            musicEnabled: false,
+
+            init: () => {
+                lucide.createIcons();
+                app.initPWA();
+                app.handleSplash();
+                document.getElementById('tagline-display').innerText = CONFIG.tagline;
+            },
+
+            handleSplash: () => {
+                setTimeout(() => {
+                    const splash = document.getElementById('splash-screen');
+                    const shell = document.getElementById('app-shell');
+                    splash.style.opacity = '0';
+                    setTimeout(() => {
+                        splash.style.visibility = 'hidden';
+                        shell.classList.add('loaded');
+                    }, 1000);
+                }, 2500);
+            },
+
+            navigateTo: (viewId) => {
+                app.playSound('click');
+                document.querySelectorAll('.view-section').forEach(v => v.classList.remove('active'));
+                document.getElementById(viewId).classList.add('active');
+                
+                document.querySelectorAll('.nav-item').forEach(item => {
+                    item.classList.remove('active');
+                    if(item.getAttribute('onclick').includes(viewId)) item.classList.add('active');
+                });
+
+                document.getElementById('main-content').scrollTop = 0;
+            },
+
+            toggleSwitch: (el) => {
+                app.playSound('click');
+                el.classList.toggle('on');
+            },
+
+            toggleSound: (el) => {
+                app.playSound('click');
+                el.classList.toggle('on');
+                app.soundEnabled = el.classList.contains('on');
+            },
+
+            toggleMusic: (el) => {
+                app.playSound('click');
+                el.classList.toggle('on');
+                app.musicEnabled = el.classList.contains('on');
+                const ambient = document.getElementById('audio-ambient');
+                if(app.musicEnabled) {
+                    ambient.volume = 0.2;
+                    ambient.play();
+                } else {
+                    ambient.pause();
+                }
+            },
+
+            playSound: (type) => {
+                if(!app.soundEnabled) return;
+                const snd = document.getElementById('audio-click');
+                snd.currentTime = 0;
+                snd.play();
+            },
+
+            playTrack: (name) => {
+                app.playSound('click');
+                console.log(`Switching to track: ${name}`);
+                // In a production environment, this would swap the source of audio-ambient
+            },
+
+            simulateAI: () => {
+                const input = document.getElementById('ai-input');
+                const status = document.getElementById('ai-status');
+                const output = document.getElementById('ai-output');
+
+                if(!input.value.trim()) return;
+
+                app.playSound('click');
+                status.style.display = 'block';
+                output.style.opacity = '0.4';
+                
+                const query = input.value;
+                input.value = '';
+
+                setTimeout(() => {
+                    status.style.display = 'none';
+                    output.style.opacity = '1';
+                    output.innerHTML = `Regarding "${query}": <br><br>The Jigerji-108 intelligence core suggests a measured approach. Focus on the intersection of utility and elegance. Your inquiry reflects a high level of intentionality.`;
+                    app.playSound('click');
+                }, 1800);
+            },
+
+            initPWA: () => {
+                // Register inline Service Worker for PWA compliance
+                if ('serviceWorker' in navigator) {
+                    const swCode = `
+                        const CACHE_NAME = 'jigerji-v1';
+                        self.addEventListener('install', (e) => {
+                            self.skipWaiting();
+                        });
+                        self.addEventListener('fetch', (e) => {
+                            e.respondWith(fetch(e.request).catch(() => caches.match(e.request)));
+                        });
+                    `;
+                    const blob = new Blob([swCode], { type: 'text/javascript' });
+                    const swUrl = URL.createObjectURL(blob);
+                    navigator.serviceWorker.register(swUrl);
+                }
+
+                // Add to Manifest dynamically
+                const manifest = {
+                    "name": "Jigerji-108",
+                    "short_name": "Jigerji",
+                    "start_url": ".",
+                    "display": "standalone",
+                    "background_color": "#0B0F14",
+                    "theme_color": "#0B0F14",
+                    "icons": [{
+                        "src": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI1MTIiIGhlaWdodD0iNTEyIj48cmVjdCB3aWR0aD0iNTEyIiBoZWlnaHQ9IjUxMiIgZmlsbD0iIzBCMEYxNCIvPjx0ZXh0IHg9IjUwJSIgeT0iNTAlIiBmaWxsPSIjQzdBNDRBIiBmb250LWZhbWlseT0iSW50ZXIiIGZvbnQtc2l6ZT0iNDAiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGR5PSIuM2VtIiBsZXR0ZXItc3BhY2luZz0iMTBweCI+SjEwODwvdGV4dD48L3N2Zz4=",
+                        "sizes": "512x512",
+                        "type": "image/png"
+                    }]
+                };
+                const stringManifest = JSON.stringify(manifest);
+                const blob = new Blob([stringManifest], {type: 'application/json'});
+                const manifestURL = URL.createObjectURL(blob);
+                const link = document.createElement('link');
+                link.rel = 'manifest';
+                link.href = manifestURL;
+                document.head.appendChild(link);
+            }
+        };
+
+        // Initialize when DOM ready
+        window.addEventListener('DOMContentLoaded', app.init);
+    </script>
+</body>
+</html>
